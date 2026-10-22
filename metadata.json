@@ -1,0 +1,6 @@
+{
+  "name": "Midh-Expense",
+  "description": "Jarvis-inspired personal salary, UPI expense aggregator, real-time friend ledger, group splitter, and recurring bill command center.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

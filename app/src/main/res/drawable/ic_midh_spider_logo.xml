@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Deep Midnight Slate Hexagon Shield Base -->
+    <path
+        android:pathData="M54,6 L96,30 L96,78 L54,102 L12,78 L12,30 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="6"
+                android:endX="96"
+                android:endY="102"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#151E30" />
+                <item android:offset="0.5" android:color="#111827" />
+                <item android:offset="1.0" android:color="#0A0E17" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Refined Spider-Crimson Outer Shield Border -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#EF4444"
+        android:strokeWidth="2.8"
+        android:pathData="M54,9 L93,31.5 L93,76.5 L54,99 L15,76.5 L15,31.5 Z" />
+
+    <!-- Subtle Spider-Web Radial Lines Inside Shield -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2838BDF8"
+        android:strokeWidth="1.1"
+        android:pathData="M54,9 L54,99 M15,31.5 L93,76.5 M93,31.5 L15,76.5 M54,24 L80,39 L80,69 L54,84 L28,69 L28,39 Z" />
+
+    <!-- Stark Arc Reactor Soft Sky-Blue Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="3.0"
+        android:pathData="M54,24 A30,30 0 1,1 53.9,24 Z" />
+
+    <!-- Iron-Spider Warm Gold Accent Nodes on Arc Ring -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M51,21h6v5h-6z M51,82h6v5h-6z M21,51h5v6h-5z M82,51h5v6h-5z" />
+
+    <!-- Upper & Lower Spider Legs / Web Wings -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M36,42 L26,33 L30,30 L40,39 Z M72,42 L82,33 L78,30 L68,39 Z M36,64 L25,74 L29,77 L40,67 Z M72,64 L83,74 L79,77 L68,67 Z" />
+
+    <!-- Central Bold 'M' Emblem in Soft Sky Blue -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M35,68 L35,38 L43,38 L54,53 L65,38 L73,38 L73,68 L65,68 L65,50 L54,65 L43,50 L43,68 Z" />
+
+    <!-- Glowing Arc Core Diamond at Center of M -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M54,44 L59,51 L54,58 L49,51 Z" />
+</vector>

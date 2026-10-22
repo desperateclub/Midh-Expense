@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Midh-Expense</string>
+    <string name="hud_header_title">MIDH-EXPENSE // HUD</string>
+    <string name="sign_in_with_google">Sign in with Google // Launch HUD</string>
+    <string name="salary_telemetry_title">Real-Time Liquidity Core</string>
+    <string name="friend_ledger_header">Real-Time Addition &amp; Cross-Mark Subtraction</string>
+    <string name="groups_splitter_header">Split Room, Trip &amp; Mess Spends</string>
+    <string name="recurring_bills_header">Weekly &amp; Monthly Payable Bills</string>
+    <string name="cloud_vault_header">Cloud Vault &amp; Salary Control</string>
+    <string name="shortcut_quick_spend_short">Quick Spend</string>
+    <string name="shortcut_quick_spend_long">Quick Spend (Log UPI)</string>
+    <string name="shortcut_quick_spend_disabled">Quick Spend unavailable</string>
+    <string name="shortcut_friend_ledger_short">Friend Ledger</string>
+    <string name="shortcut_friend_ledger_long">Friend Ledger (Owed)</string>
+    <string name="shortcut_friend_ledger_disabled">Friend Ledger unavailable</string>
+</resources>

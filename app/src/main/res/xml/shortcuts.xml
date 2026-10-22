@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_spend"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_quick_spend_short"
+        android:shortcutLongLabel="@string/shortcut_quick_spend_long"
+        android:shortcutDisabledMessage="@string/shortcut_quick_spend_disabled">
+        <intent
+            android:action="com.example.ACTION_QUICK_SPEND"
+            android:targetPackage="com.aistudio.midhexpense.vxkpmq"
+            android:targetClass="com.example.MainActivity">
+            <extra
+                android:name="shortcut_action"
+                android:value="QUICK_SPEND" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="friend_ledger"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_friend_ledger_short"
+        android:shortcutLongLabel="@string/shortcut_friend_ledger_long"
+        android:shortcutDisabledMessage="@string/shortcut_friend_ledger_disabled">
+        <intent
+            android:action="com.example.ACTION_FRIEND_LEDGER"
+            android:targetPackage="com.aistudio.midhexpense.vxkpmq"
+            android:targetClass="com.example.MainActivity">
+            <extra
+                android:name="shortcut_action"
+                android:value="FRIEND_LEDGER" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+</shortcuts>

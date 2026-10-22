@@ -1,0 +1,251 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Supports both direct Username & Password accounts (acct_<username>) and Firebase Auth UIDs
+    function isCustomAccount(userId) {
+      return userId is string && userId.size() >= 6 && userId.size() <= 80 && userId.matches('^acct_[a-zA-Z0-9_]+$');
+    }
+
+    function isOwner(userId) {
+      return (isSignedIn() && request.auth.uid == userId) || isCustomAccount(userId);
+    }
+
+    function isMatchingUserId(dataUserId, userId) {
+      return dataUserId is string && dataUserId == userId &&
+             ((isSignedIn() && dataUserId == request.auth.uid) || isCustomAccount(userId));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNumber(val) {
+      return val is int || val is float;
+    }
+
+    // 1. UserProfile Validation Blueprint
+    function isValidUserProfile(data, userId) {
+      return isMatchingUserId(data.userId, userId) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             isNumber(data.monthlySalary) && data.monthlySalary >= 0 && data.monthlySalary <= 100000000 &&
+             isNumber(data.savingsGoal) && data.savingsGoal >= 0 && data.savingsGoal <= 100000000 &&
+             data.salaryDay is int && data.salaryDay >= 1 && data.salaryDay <= 31 &&
+             data.autoSyncEnabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 2. UpiTransaction Validation Blueprint
+    function isValidUpiTransaction(data, userId) {
+      return isMatchingUserId(data.userId, userId) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             isNumber(data.amount) && data.amount > 0 && data.amount <= 10000000 &&
+             data.type is string && (data.type == 'EXPENSE' || data.type == 'INCOME') &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+             data.upiApp is string && data.upiApp.size() >= 1 && data.upiApp.size() <= 40 &&
+             data.referenceId is string && data.referenceId.size() <= 60 &&
+             data.isAutoSynced is bool &&
+             data.occurredAtMillis is int && data.occurredAtMillis > 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 3. FriendLedgerEntry Validation Blueprint
+    function isValidFriendLedgerEntry(data, userId) {
+      return isMatchingUserId(data.userId, userId) &&
+             data.friendName is string && data.friendName.size() >= 1 && data.friendName.size() <= 80 &&
+             data.friendPhone is string && data.friendPhone.size() <= 30 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             isNumber(data.amount) && data.amount > 0 && data.amount <= 10000000 &&
+             data.entryType is string && (data.entryType == 'OWED_TO_ME' || data.entryType == 'PAID_OR_SPENT_FOR_ME') &&
+             data.upiApp is string && data.upiApp.size() >= 1 && data.upiApp.size() <= 40 &&
+             data.occurredAtMillis is int && data.occurredAtMillis > 0 &&
+             data.isCrossedOut is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 4. ExpenseGroup Validation Blueprint
+    function isValidExpenseGroup(data, userId) {
+      return isMatchingUserId(data.userId, userId) &&
+             data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 80 &&
+             data.members is list && data.members.size() >= 1 && data.members.size() <= 15 &&
+             data.members[0] is string && data.members[0].size() >= 1 && data.members[0].size() <= 60 &&
+             isNumber(data.totalSpend) && data.totalSpend >= 0 && data.totalSpend <= 100000000 &&
+             isNumber(data.myNetShareOwed) && data.myNetShareOwed >= -100000000 && data.myNetShareOwed <= 100000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 5. GroupExpenseItem Validation Blueprint
+    function isValidGroupExpenseItem(data, userId) {
+      return isMatchingUserId(data.userId, userId) &&
+             isValidId(data.groupId) &&
+             data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             isNumber(data.amount) && data.amount > 0 && data.amount <= 10000000 &&
+             data.paidBy is string && data.paidBy.size() >= 1 && data.paidBy.size() <= 60 &&
+             data.splitCount is int && data.splitCount >= 1 && data.splitCount <= 20 &&
+             data.upiApp is string && data.upiApp.size() >= 1 && data.upiApp.size() <= 40 &&
+             data.isSettled is bool &&
+             data.occurredAtMillis is int && data.occurredAtMillis > 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 6. RecurringBill Validation Blueprint
+    function isValidRecurringBill(data, userId) {
+      return isMatchingUserId(data.userId, userId) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             isNumber(data.amount) && data.amount > 0 && data.amount <= 10000000 &&
+             data.frequency is string && (data.frequency == 'WEEKLY' || data.frequency == 'MONTHLY') &&
+             data.dueDay is int && data.dueDay >= 1 && data.dueDay <= 31 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+             data.upiApp is string && data.upiApp.size() >= 1 && data.upiApp.size() <= 40 &&
+             data.isPaidThisCycle is bool &&
+             data.lastPaidAtMillis is int && data.lastPaidAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'monthlySalary', 'savingsGoal', 'salaryDay', 'autoSyncEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'monthlySalary', 'savingsGoal', 'salaryDay', 'autoSyncEnabled', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'monthlySalary', 'savingsGoal', 'salaryDay', 'autoSyncEnabled', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(transactionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'amount', 'type', 'category', 'upiApp', 'referenceId', 'isAutoSynced', 'occurredAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'amount', 'type', 'category', 'upiApp', 'referenceId', 'isAutoSynced', 'occurredAtMillis', 'createdAt', 'updatedAt']) &&
+                         isValidUpiTransaction(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         isValidUpiTransaction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'amount', 'type', 'category', 'upiApp', 'referenceId', 'isAutoSynced', 'occurredAtMillis', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(transactionId);
+      }
+
+      match /friend_ledgers/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll(['userId', 'friendName', 'friendPhone', 'title', 'amount', 'entryType', 'upiApp', 'occurredAtMillis', 'isCrossedOut', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'friendName', 'friendPhone', 'title', 'amount', 'entryType', 'upiApp', 'occurredAtMillis', 'isCrossedOut', 'createdAt', 'updatedAt']) &&
+                         isValidFriendLedgerEntry(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidFriendLedgerEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['friendName', 'friendPhone', 'title', 'amount', 'entryType', 'upiApp', 'occurredAtMillis', 'isCrossedOut', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /groups/{groupId} {
+        allow get: if isOwner(userId) && isValidId(groupId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(groupId) &&
+                         incoming().keys().hasAll(['userId', 'groupName', 'members', 'totalSpend', 'myNetShareOwed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'groupName', 'members', 'totalSpend', 'myNetShareOwed', 'createdAt', 'updatedAt']) &&
+                         isValidExpenseGroup(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(groupId) &&
+                         isValidExpenseGroup(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['groupName', 'members', 'totalSpend', 'myNetShareOwed', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(groupId);
+      }
+
+      match /group_expenses/{expenseId} {
+        allow get: if isOwner(userId) && isValidId(expenseId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(expenseId) &&
+                         incoming().keys().hasAll(['userId', 'groupId', 'groupName', 'title', 'amount', 'paidBy', 'splitCount', 'upiApp', 'isSettled', 'occurredAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'groupId', 'groupName', 'title', 'amount', 'paidBy', 'splitCount', 'upiApp', 'isSettled', 'occurredAtMillis', 'createdAt', 'updatedAt']) &&
+                         isValidGroupExpenseItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(expenseId) &&
+                         isValidGroupExpenseItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['groupName', 'title', 'amount', 'paidBy', 'splitCount', 'upiApp', 'isSettled', 'occurredAtMillis', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(expenseId);
+      }
+
+      match /bills/{billId} {
+        allow get: if isOwner(userId) && isValidId(billId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(billId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'amount', 'frequency', 'dueDay', 'category', 'upiApp', 'isPaidThisCycle', 'lastPaidAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'amount', 'frequency', 'dueDay', 'category', 'upiApp', 'isPaidThisCycle', 'lastPaidAtMillis', 'createdAt', 'updatedAt']) &&
+                         isValidRecurringBill(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(billId) &&
+                         isValidRecurringBill(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'amount', 'frequency', 'dueDay', 'category', 'upiApp', 'isPaidThisCycle', 'lastPaidAtMillis', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(billId);
+      }
+    }
+  }
+}

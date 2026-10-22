@@ -1,0 +1,399 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Stores user salary configuration, savings goal, and auto-sync preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the user (e.g., Midhun)."
+        },
+        "monthlySalary": {
+          "type": "number",
+          "description": "Monthly salary amount in INR (default 15000)."
+        },
+        "savingsGoal": {
+          "type": "number",
+          "description": "Monthly target savings in INR."
+        },
+        "salaryDay": {
+          "type": "integer",
+          "description": "Day of the month salary is credited (1-31)."
+        },
+        "autoSyncEnabled": {
+          "type": "boolean",
+          "description": "Whether automated UPI transaction sync is enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "monthlySalary",
+        "savingsGoal",
+        "salaryDay",
+        "autoSyncEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UpiTransaction": {
+      "title": "UpiTransaction",
+      "description": "An expense or income transaction synced or logged from a UPI app.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Merchant name or transaction description."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Transaction amount in INR (> 0)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["EXPENSE", "INCOME"],
+          "description": "Whether the transaction is an EXPENSE or INCOME."
+        },
+        "category": {
+          "type": "string",
+          "description": "Spending category (e.g., Food & Dining, Groceries, Bills & Utilities)."
+        },
+        "upiApp": {
+          "type": "string",
+          "description": "Source UPI platform (e.g., GPay, PhonePe, Paytm, BHIM, Amazon Pay, CRED)."
+        },
+        "referenceId": {
+          "type": "string",
+          "description": "Optional UPI reference number or tag."
+        },
+        "isAutoSynced": {
+          "type": "boolean",
+          "description": "Whether the transaction was captured via UPI auto-sync parser."
+        },
+        "occurredAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the transaction occurred."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "amount",
+        "type",
+        "category",
+        "upiApp",
+        "referenceId",
+        "isAutoSynced",
+        "occurredAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendLedgerEntry": {
+      "title": "FriendLedgerEntry",
+      "description": "Tracks money spent for a friend (+ owed to user) or money paid back / spent by friend for user (- subtracted with cross mark).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated owner."
+        },
+        "friendName": {
+          "type": "string",
+          "description": "Name of the friend."
+        },
+        "friendPhone": {
+          "type": "string",
+          "description": "Optional phone or UPI handle of the friend."
+        },
+        "title": {
+          "type": "string",
+          "description": "Reason or context for the spend or payback."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive amount in INR (> 0)."
+        },
+        "entryType": {
+          "type": "string",
+          "enum": ["OWED_TO_ME", "PAID_OR_SPENT_FOR_ME"],
+          "description": "OWED_TO_ME adds to friend's debt; PAID_OR_SPENT_FOR_ME subtracts from friend's debt."
+        },
+        "upiApp": {
+          "type": "string",
+          "description": "UPI app or payment method used."
+        },
+        "occurredAtMillis": {
+          "type": "integer",
+          "description": "Exact timestamp in epoch milliseconds when the spend or repayment happened."
+        },
+        "isCrossedOut": {
+          "type": "boolean",
+          "description": "Visual flag indicating subtracted/settled state."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "friendName",
+        "friendPhone",
+        "title",
+        "amount",
+        "entryType",
+        "upiApp",
+        "occurredAtMillis",
+        "isCrossedOut",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpenseGroup": {
+      "title": "ExpenseGroup",
+      "description": "A shared expense group with members for splitting bills.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated owner."
+        },
+        "groupName": {
+          "type": "string",
+          "description": "Name of the group."
+        },
+        "members": {
+          "type": "array",
+          "description": "Bounded list of member names (1 to 15 members)."
+        },
+        "totalSpend": {
+          "type": "number",
+          "description": "Total group spend in INR."
+        },
+        "myNetShareOwed": {
+          "type": "number",
+          "description": "Net amount owed to the user across group splits."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "groupName",
+        "members",
+        "totalSpend",
+        "myNetShareOwed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GroupExpenseItem": {
+      "title": "GroupExpenseItem",
+      "description": "An individual shared expense inside an ExpenseGroup.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated owner."
+        },
+        "groupId": {
+          "type": "string",
+          "description": "ID of the ExpenseGroup."
+        },
+        "groupName": {
+          "type": "string",
+          "description": "Name of the ExpenseGroup."
+        },
+        "title": {
+          "type": "string",
+          "description": "Description of the shared expense."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Total amount paid for the group expense (> 0)."
+        },
+        "paidBy": {
+          "type": "string",
+          "description": "Member who paid the expense (e.g., Me or member name)."
+        },
+        "splitCount": {
+          "type": "integer",
+          "description": "Number of members splitting this expense (1-20)."
+        },
+        "upiApp": {
+          "type": "string",
+          "description": "UPI platform used."
+        },
+        "isSettled": {
+          "type": "boolean",
+          "description": "Whether this split expense has been settled."
+        },
+        "occurredAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the group expense occurred."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "groupId",
+        "groupName",
+        "title",
+        "amount",
+        "paidBy",
+        "splitCount",
+        "upiApp",
+        "isSettled",
+        "occurredAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecurringBill": {
+      "title": "RecurringBill",
+      "description": "A weekly or monthly recurring payable bill.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Name of the recurring bill (e.g., Room Rent, Wi-Fi)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Bill amount in INR (> 0)."
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["WEEKLY", "MONTHLY"],
+          "description": "Billing cycle frequency."
+        },
+        "dueDay": {
+          "type": "integer",
+          "description": "Due day of month (1-31) or week (1-7)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Bill category."
+        },
+        "upiApp": {
+          "type": "string",
+          "description": "Preferred UPI app for payment."
+        },
+        "isPaidThisCycle": {
+          "type": "boolean",
+          "description": "Whether the bill is paid for the current cycle."
+        },
+        "lastPaidAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the bill was last paid (0 if never)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "amount",
+        "frequency",
+        "dueDay",
+        "category",
+        "upiApp",
+        "isPaidThisCycle",
+        "lastPaidAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and salary configuration document."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/UpiTransaction" },
+      "description": "Aggregated UPI expenses and income transactions for the user."
+    },
+    "/users/{userId}/friend_ledgers/{entryId}": {
+      "schema": { "$ref": "#/entities/FriendLedgerEntry" },
+      "description": "Friend owed (+ addition) and paid/spent-for-me (- subtraction) ledger entries."
+    },
+    "/users/{userId}/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/ExpenseGroup" },
+      "description": "Shared expense groups created by the user."
+    },
+    "/users/{userId}/group_expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/GroupExpenseItem" },
+      "description": "Individual split expense items within shared groups."
+    },
+    "/users/{userId}/bills/{billId}": {
+      "schema": { "$ref": "#/entities/RecurringBill" },
+      "description": "Weekly and monthly recurring bills managed by the user."
+    }
+  }
+}

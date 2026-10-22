@@ -27,17 +27,25 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Prepare Keystore and Env
+      - name: Guarantee Keystore and Env Files Exist
         run: |
-          if [ -f "debug.keystore.base64" ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-          fi
-          if [ -f ".env.example" ] && [ ! -f ".env" ]; then
-            cp .env.example .env
-          fi
+          touch .env .env.example
+          rm -f debug.keystore
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          gradle assembleDebug --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8" \
+            -Pkotlin.compiler.execution.strategy=daemon
 
       - name: Upload app-debug.apk Artifact
         uses: actions/upload-artifact@v4
